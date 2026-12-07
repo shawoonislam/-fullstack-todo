@@ -8,6 +8,9 @@
 - Search, filter (All/Active/Completed), sort (My order / Newest / Due date / Priority)
 - "My order" sort e drag-and-drop kore order bodlano jay
 - Dark / light theme (sun/moon button), purple-blue gradient header, mobile responsive
+- Animated banner: shifting gradient, waves, swimming & jumping fish
+- Jele "Create" box er upor boshe maach dhore, balti te rakhe; maach laf diye pani te fire jay
+- Tornado button: pura layout ure elomelo hoy, tarpor abar jaygay fire ashe
 
 ## Local e chalano
 1. `server/.env` banan (`server/.env.example` copy kore): `MONGO_URI`, `JWT_SECRET`.

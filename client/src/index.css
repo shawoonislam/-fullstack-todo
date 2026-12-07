@@ -584,6 +584,81 @@ button:disabled { cursor: default; }
   to { rotate: 10deg; }
 }
 
+/* ---------- Tornado ---------- */
+.logo-letter { display: inline-block; } /* transforms need a box */
+
+.tornado-btn { display: grid; place-items: center; transition: transform 0.3s, opacity 0.2s; }
+.tornado-btn:hover:not(:disabled) { transform: rotate(-12deg) scale(1.1); }
+.tornado-btn:disabled { opacity: 0.5; }
+
+/* While it blows: let flung todos leave their card, keep the page from growing scrollbars,
+   and ignore clicks on things that are mid-air */
+.tornado-on .list-card { overflow: visible; }
+.tornado-on .page { overflow: clip; }
+.tornado-on .container { pointer-events: none; }
+
+.tornado {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  z-index: 1000;
+  width: 280px;
+  pointer-events: none;
+}
+.funnel {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+  animation: funnel-sway 1.4s ease-in-out infinite alternate;
+}
+.ring {
+  position: absolute;
+  left: 50%;
+  border-radius: 50%;
+  border: 2px solid hsla(0, 0%, 100%, 0.5);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 16px, hsla(0, 0%, 100%, 0.22) 16px 21px),
+    radial-gradient(ellipse, hsla(230, 15%, 75%, 0.38), hsla(230, 15%, 60%, 0.06) 72%);
+  box-shadow: 0 0 14px hsla(230, 25%, 85%, 0.35);
+  animation:
+    ring-wobble 0.75s ease-in-out infinite alternate,
+    ring-spin 0.5s linear infinite;
+}
+[data-theme='light'] .ring {
+  border-color: hsla(235, 20%, 35%, 0.45);
+  background:
+    repeating-linear-gradient(90deg, transparent 0 16px, hsla(235, 20%, 30%, 0.18) 16px 21px),
+    radial-gradient(ellipse, hsla(235, 15%, 45%, 0.32), hsla(235, 15%, 45%, 0.04) 72%);
+  box-shadow: 0 0 14px hsla(235, 20%, 40%, 0.25);
+}
+.debris { position: absolute; left: 50%; width: 0; height: 0; }
+.debris i {
+  position: absolute;
+  border-radius: 2px;
+  animation: debris-orbit 0.9s linear infinite;
+}
+
+@keyframes funnel-sway {
+  from { transform: skewX(7deg); }
+  to { transform: skewX(-7deg); }
+}
+@keyframes ring-wobble {
+  from { translate: calc(-50% - var(--wob)) 0; }
+  to { translate: calc(-50% + var(--wob)) 0; }
+}
+/* stripes sliding sideways read as the ring spinning */
+@keyframes ring-spin {
+  to { background-position: 21px 0, 0 0; }
+}
+/* flattened circle: passes in front (big, bright) and behind (small, dim) */
+@keyframes debris-orbit {
+  0%   { transform: translate(calc(var(--r) * -1), 0) rotate(0deg) scale(0.7); opacity: 0.6; }
+  25%  { transform: translate(0, 7px) rotate(90deg) scale(1.15); opacity: 1; }
+  50%  { transform: translate(var(--r), 0) rotate(180deg) scale(0.7); opacity: 0.6; }
+  75%  { transform: translate(0, -7px) rotate(270deg) scale(0.4); opacity: 0.3; }
+  100% { transform: translate(calc(var(--r) * -1), 0) rotate(360deg) scale(0.7); opacity: 0.6; }
+}
+
 /* ---------- Search + sort ---------- */
 .toolbar {
   display: flex;
@@ -749,7 +824,7 @@ button:disabled { cursor: default; }
   .logo { font-size: 26px; letter-spacing: 10px; }
   .user span { display: none; }
   .header-actions { gap: 14px; }
-  .theme-toggle svg { width: 20px; height: 20px; }
+  .theme-toggle svg, .tornado-btn svg { width: 20px; height: 20px; }
 
   .row, .todo-item { gap: 12px; }
   .circle, .check { width: 20px; height: 20px; }

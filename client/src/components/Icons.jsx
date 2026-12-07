@@ -22,6 +22,18 @@ export const EditIcon = () => (
   </svg>
 );
 
+export const TornadoIcon = () => (
+  <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+    <g fill="none" stroke="#fff" strokeWidth="2.2" strokeLinecap="round">
+      <path d="M2 4h20" />
+      <path d="M4 8.5h15" />
+      <path d="M7 13h10" />
+      <path d="M9 17.5h6" />
+      <path d="M11 22h2" />
+    </g>
+  </svg>
+);
+
 export const SunIcon = () => (
   <svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
     <circle cx="13" cy="13" r="5" fill="#fff" />
