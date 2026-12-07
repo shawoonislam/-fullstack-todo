@@ -52,7 +52,8 @@ button:disabled { cursor: default; }
 :focus-visible { outline: 2px solid var(--bright-blue); outline-offset: 2px; }
 
 /* ---------- Page layout ---------- */
-.page { position: relative; min-height: 100vh; }
+/* clip: the leaping fish may fly past the right edge; don't let it add a scrollbar */
+.page { position: relative; min-height: 100vh; overflow-x: clip; }
 
 .hero {
   position: absolute;
@@ -249,6 +250,8 @@ button:disabled { cursor: default; }
 @media (prefers-reduced-motion: reduce) {
   .hero, .blob, .sparkle, .wave-layers use, .create { animation: none; }
   .sea { display: none; }
+  .rod, .rod-tip, .line, .bobber { animation: none; }
+  .hooked-fish, .bucket-fish, .escape-fish { display: none; }
   .sparkle { display: none; }
 }
 
@@ -261,10 +264,12 @@ button:disabled { cursor: default; }
 
 /* ---------- Header ---------- */
 .header {
+  position: relative;
+  z-index: 3; /* stays above the fisherman's rod when he swings it up */
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 40px;
+  margin-bottom: 56px; /* headroom for the fisherman sitting on the card */
 }
 
 .logo {
@@ -396,6 +401,188 @@ button:disabled { cursor: default; }
   border-radius: 999px;
 }
 .btn-ghost:hover { color: var(--hover); }
+
+/* ---------- Fisherman on the create card ---------- */
+/* Scene origin = top edge of the card, 60px from its right end. Every part
+   shares one clock (--loop) so the story stays in sync:
+   0-30% waiting · 30-34% bite · 34-40% pull up · 44-52% swing to bucket ·
+   53% drop · 56-72% rod back + line out · 82-94% fish leaps into the water */
+.fisher {
+  --loop: 14s;
+  --line: 158px; /* rod tip -> water surface */
+  position: absolute;
+  left: calc(100% - 60px);
+  bottom: 100%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.rod, .rod-tip, .line, .bobber, .hooked-fish, .bucket-fish, .escape-fish {
+  animation-duration: var(--loop);
+  animation-iteration-count: infinite;
+}
+
+.angler { position: absolute; left: -14px; bottom: 0; width: 44px; height: 52px; overflow: visible; }
+
+.bucket { position: absolute; left: -71px; bottom: -1px; width: 32px; height: 26px; }
+
+/* Rod: pivots at the hand (14, -20) */
+.rod {
+  position: absolute;
+  left: 14px;
+  bottom: 18.5px;
+  width: 80px;
+  height: 3px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #6b4226 0 30%, #2d3436 30% 100%);
+  transform-origin: 0 50%;
+  transform: rotate(-30deg);
+  animation-name: rod;
+  animation-timing-function: ease-in-out;
+}
+.reel {
+  position: absolute;
+  left: 14px;
+  top: 2px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c8d6e5;
+  border: 1.5px solid #576574;
+}
+.rod-tip {
+  position: absolute;
+  left: 100%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(30deg);
+  animation-name: rod-tip;
+  animation-timing-function: ease-in-out;
+}
+.line {
+  position: absolute;
+  left: -0.5px;
+  top: 0;
+  width: 1px;
+  height: var(--line);
+  background: hsla(0, 0%, 100%, 0.75);
+  animation-name: line;
+  animation-timing-function: ease-in-out;
+}
+[data-theme='light'] .line { background: hsla(235, 30%, 25%, 0.55); }
+
+.bobber {
+  position: absolute;
+  left: -4px;
+  top: calc(100% - 5px);
+  width: 9px;
+  height: 11px;
+  border-radius: 50% 50% 45% 45%;
+  background: linear-gradient(#ee5253 0 50%, #fff 50% 100%);
+  box-shadow: 0 0 0 1px hsla(0, 0%, 0%, 0.15);
+  animation-name: bobber;
+}
+
+/* Fish hanging by its mouth at the end of the line */
+.hooked-fish {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  width: 24px;
+  opacity: 0;
+  animation-name: hooked;
+  animation-timing-function: linear;
+}
+.hooked-fish .wiggle { transform-origin: 0 50%; transform: translateY(-50%) rotate(90deg); }
+.hooked-fish .wiggle, .bucket-fish .wiggle { animation: hang-wiggle 0.35s ease-in-out infinite alternate; }
+
+/* Same fish sitting in the bucket, head poking out */
+.bucket-fish {
+  position: absolute;
+  left: -66px;
+  bottom: 16px;
+  width: 22px;
+  opacity: 0;
+  animation-name: in-bucket;
+  animation-timing-function: ease-out;
+}
+.bucket-fish .wiggle { animation-duration: 0.6s; }
+
+/* ...and leaping out of it, over his head, back into the water */
+.escape-fish {
+  position: absolute;
+  left: -66px;
+  bottom: 14px;
+  width: 24px;
+  opacity: 0;
+  animation-name: escape;
+  animation-timing-function: linear;
+}
+
+@keyframes rod {
+  0%, 24%  { transform: rotate(-30deg); }
+  12%      { transform: rotate(-27deg); }
+  30%      { transform: rotate(-30deg); }
+  32%      { transform: rotate(-21deg); }
+  34%      { transform: rotate(-25deg); }
+  40%, 44% { transform: rotate(-42deg); }
+  52%, 56% { transform: rotate(-150deg); }
+  64%, 100% { transform: rotate(-30deg); }
+}
+/* exact opposite of .rod at every step, so the line stays vertical */
+@keyframes rod-tip {
+  0%, 24%  { transform: rotate(30deg); }
+  12%      { transform: rotate(27deg); }
+  30%      { transform: rotate(30deg); }
+  32%      { transform: rotate(21deg); }
+  34%      { transform: rotate(25deg); }
+  40%, 44% { transform: rotate(42deg); }
+  52%, 56% { transform: rotate(150deg); }
+  64%, 100% { transform: rotate(30deg); }
+}
+@keyframes line {
+  0%, 34%  { height: var(--line); }
+  40%      { height: 34px; }
+  44%, 64% { height: 22px; }
+  72%, 100% { height: var(--line); }
+}
+@keyframes bobber {
+  0%, 30%  { opacity: 1; transform: translateY(0); }
+  8%       { transform: translateY(-2px); }
+  16%      { transform: translateY(1px); }
+  32%      { opacity: 1; transform: translateY(7px); }
+  35%      { opacity: 0; }
+  70%      { opacity: 0; transform: translateY(0); }
+  73%, 100% { opacity: 1; transform: translateY(0); }
+}
+@keyframes hooked {
+  0%, 34%  { opacity: 0; }
+  36%, 52% { opacity: 1; }
+  53%, 100% { opacity: 0; }
+}
+@keyframes in-bucket {
+  0%, 52%  { opacity: 0; transform: translateY(-16px) rotate(80deg); }
+  53%      { opacity: 1; transform: translateY(-16px) rotate(80deg); }
+  57%      { transform: translateY(2px) rotate(95deg); }
+  60%, 81% { opacity: 1; transform: translateY(0) rotate(90deg); }
+  70%      { transform: translateY(-5px) rotate(80deg); }
+  76%      { transform: translateY(0) rotate(100deg); }
+  82%, 100% { opacity: 0; transform: translateY(0) rotate(90deg); }
+}
+@keyframes escape {
+  0%, 81%  { opacity: 0; transform: translate(0, 0) rotate(-70deg); }
+  82%      { opacity: 1; transform: translate(0, 0) rotate(-70deg); }
+  85%      { transform: translate(30px, -62px) rotate(-35deg); }
+  88%      { transform: translate(80px, -84px) rotate(5deg); }
+  91%      { transform: translate(135px, -40px) rotate(45deg); }
+  94%      { opacity: 1; transform: translate(165px, 70px) rotate(75deg); }
+  95%, 100% { opacity: 0; transform: translate(165px, 70px) rotate(75deg); }
+}
+@keyframes hang-wiggle {
+  from { rotate: -10deg; }
+  to { rotate: 10deg; }
+}
 
 /* ---------- Search + sort ---------- */
 .toolbar {
@@ -557,7 +744,8 @@ button:disabled { cursor: default; }
   .waves, .sea { height: 40px; }
   .sea .fish { scale: 0.7; }
   .container { padding: 48px 24px 40px; }
-  .header { margin-bottom: 32px; }
+  .header { margin-bottom: 56px; }
+  .fisher { left: calc(100% - 75px); --line: 108px; }
   .logo { font-size: 26px; letter-spacing: 10px; }
   .user span { display: none; }
   .header-actions { gap: 14px; }

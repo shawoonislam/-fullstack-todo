@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PRIORITIES } from '../utils';
+import Fisherman from './Fisherman';
 
 const EMPTY = { title: '', priority: 'medium', dueDate: '' };
 
@@ -18,6 +19,7 @@ export default function TodoForm({ onAdd }) {
 
   return (
     <form className="card create" onSubmit={handleSubmit}>
+      <Fisherman />
       <div className="row">
         <span className="circle" aria-hidden="true" />
         <input
