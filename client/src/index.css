@@ -172,7 +172,7 @@ button:disabled { cursor: default; }
 
 /* Respect users who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
-  .hero, .blob, .sparkle, .wave-layers use { animation: none; }
+  .hero, .blob, .sparkle, .wave-layers use, .create { animation: none; }
   .sparkle { display: none; }
 }
 
@@ -243,7 +243,25 @@ button:disabled { cursor: default; }
 }
 
 /* ---------- Create todo ---------- */
-.create { padding: 20px 24px 14px; }
+/* Floats on the waves like a boat: bobs up and down and tilts side to side,
+   pivoting near its bottom edge where it "sits" on the water */
+.create {
+  position: relative;
+  z-index: 1;
+  padding: 20px 24px 14px;
+  transform-origin: 50% 85%;
+  animation: boat 7s ease-in-out infinite;
+  will-change: transform;
+}
+
+@keyframes boat {
+  0%   { transform: translateY(0)    rotate(0deg); }
+  20%  { transform: translateY(-7px) rotate(-1.2deg); }
+  45%  { transform: translateY(2px)  rotate(0.4deg); }
+  65%  { transform: translateY(-4px) rotate(1.1deg); }
+  85%  { transform: translateY(3px)  rotate(-0.3deg); }
+  100% { transform: translateY(0)    rotate(0deg); }
+}
 
 .create-input, .edit-input {
   flex: 1;
