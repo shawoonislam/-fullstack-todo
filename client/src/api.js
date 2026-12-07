@@ -1,28 +1,20 @@
-const TOKEN_KEY = 'token';
+// Older versions kept the JWT in localStorage; remove any leftover copy
+localStorage.removeItem('token');
 
-export const tokenStore = {
-  get: () => localStorage.getItem(TOKEN_KEY),
-  set: (t) => localStorage.setItem(TOKEN_KEY, t),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
-};
-
-// Called when the server says our token is invalid/expired
+// Auth lives in an httpOnly cookie the browser sends automatically.
+// Called when the server says the session is invalid/expired.
 let onUnauthorized = () => {};
 export const setUnauthorizedHandler = (fn) => {
   onUnauthorized = fn;
 };
 
 async function request(url, options = {}) {
-  const token = tokenStore.get();
   const res = await fetch(url, {
     ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token && { Authorization: `Bearer ${token}` }),
-    },
+    headers: { 'Content-Type': 'application/json' },
   });
   const data = await res.json().catch(() => ({}));
-  if (res.status === 401 && token) onUnauthorized();
+  if (res.status === 401 && !url.startsWith('/api/auth/')) onUnauthorized();
   if (!res.ok) throw new Error(data.message || 'Request failed');
   return data;
 }
@@ -32,6 +24,7 @@ const post = (url, body) => request(url, { method: 'POST', body: JSON.stringify(
 export const authApi = {
   register: (name, email, password) => post('/api/auth/register', { name, email, password }),
   login: (email, password) => post('/api/auth/login', { email, password }),
+  logout: () => request('/api/auth/logout', { method: 'POST' }),
   me: () => request('/api/auth/me'),
 };
 

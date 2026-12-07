@@ -1,6 +1,9 @@
 import 'dotenv/config';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import authRoutes from './routes/authRoutes.js';
 import todoRoutes from './routes/todoRoutes.js';
@@ -8,13 +11,29 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const isProd = process.env.NODE_ENV === 'production';
 
-app.use(cors({ origin: process.env.CLIENT_URL || '*' }));
+// Behind a host's proxy (Render, Railway…) so secure cookies work over HTTPS
+if (isProd) app.set('trust proxy', 1);
+
+// Only needed if the client runs on a different origin; credentials allow the auth cookie
+if (process.env.CLIENT_URL) {
+  app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
+}
 app.use(express.json());
+app.use(cookieParser());
 
 app.get('/api/health', (req, res) => res.json({ status: 'ok' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/todos', todoRoutes);
+app.use('/api', notFound);
+
+// In production this server also serves the built React app
+if (isProd) {
+  const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../client/dist');
+  app.use(express.static(dist));
+  app.get(/.*/, (req, res) => res.sendFile(path.join(dist, 'index.html')));
+}
 
 app.use(notFound);
 app.use(errorHandler);

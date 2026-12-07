@@ -1,10 +1,21 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
 
-const signToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '7d',
-  });
+export const COOKIE_NAME = 'token';
+const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+
+const cookieOptions = () => ({
+  httpOnly: true, // not readable from JavaScript -> safe from XSS token theft
+  sameSite: 'lax', // not sent on cross-site POST/PATCH/DELETE -> CSRF protection
+  secure: process.env.NODE_ENV === 'production', // HTTPS only in production
+  path: '/',
+});
+
+const sendAuth = (res, status, user) => {
+  const token = jwt.sign({ id: user._id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  res.cookie(COOKIE_NAME, token, { ...cookieOptions(), maxAge: WEEK_MS });
+  res.status(status).json({ user });
+};
 
 // POST /api/auth/register
 export const register = async (req, res, next) => {
@@ -14,7 +25,7 @@ export const register = async (req, res, next) => {
       return res.status(409).json({ message: 'Email already registered' });
     }
     const user = await User.create({ name, email, password });
-    res.status(201).json({ token: signToken(user._id), user });
+    sendAuth(res, 201, user);
   } catch (err) {
     next(err);
   }
@@ -31,10 +42,16 @@ export const login = async (req, res, next) => {
     if (!user || !(await user.comparePassword(password))) {
       return res.status(401).json({ message: 'Invalid email or password' });
     }
-    res.json({ token: signToken(user._id), user });
+    sendAuth(res, 200, user);
   } catch (err) {
     next(err);
   }
+};
+
+// POST /api/auth/logout
+export const logout = (req, res) => {
+  res.clearCookie(COOKIE_NAME, cookieOptions());
+  res.json({ message: 'Logged out' });
 };
 
 // GET /api/auth/me

@@ -1,9 +1,9 @@
 import jwt from 'jsonwebtoken';
 import User from '../models/User.js';
+import { COOKIE_NAME } from '../controllers/authController.js';
 
 export const protect = async (req, res, next) => {
-  const header = req.headers.authorization || '';
-  const token = header.startsWith('Bearer ') ? header.slice(7) : null;
+  const token = req.cookies?.[COOKIE_NAME];
   if (!token) return res.status(401).json({ message: 'Not authorized' });
 
   try {
