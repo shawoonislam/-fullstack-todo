@@ -17,7 +17,7 @@
   --border: hsl(233, 11%, 88%);
   --done: hsl(233, 11%, 76%);
   --shadow: 0 35px 50px -15px hsla(237, 30%, 70%, 0.5);
-  --hero: linear-gradient(120deg, hsla(280, 85%, 62%, 0.92) 0%, hsla(232, 88%, 68%, 0.92) 100%);
+  --hero: linear-gradient(120deg, hsl(280, 85%, 64%), hsl(232, 88%, 68%), hsl(200, 90%, 66%), hsl(265, 85%, 66%));
 }
 
 [data-theme='dark'] {
@@ -31,7 +31,7 @@
   --border: hsl(237, 14%, 26%);
   --done: hsl(233, 14%, 35%);
   --shadow: 0 35px 50px -15px hsla(0, 0%, 0%, 0.5);
-  --hero: linear-gradient(120deg, hsla(245, 70%, 42%, 0.95) 0%, hsla(295, 65%, 38%, 0.95) 100%);
+  --hero: linear-gradient(120deg, hsl(245, 70%, 40%), hsl(295, 65%, 36%), hsl(320, 60%, 38%), hsl(255, 70%, 42%));
 }
 
 /* ---------- Base ---------- */
@@ -58,11 +58,96 @@ button:disabled { cursor: default; }
   position: absolute;
   inset: 0 0 auto 0;
   height: 300px;
+  overflow: hidden;
+  background: var(--hero);
+  background-size: 300% 300%;
+  animation: hero-shift 18s ease-in-out infinite alternate;
+}
+
+/* Soft static curves for depth (same as before, now on top of the moving gradient) */
+.hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   background:
-    radial-gradient(ellipse at 15% 120%, hsla(0, 0%, 100%, 0.18) 0 30%, transparent 31%),
-    radial-gradient(ellipse at 85% -30%, hsla(0, 0%, 100%, 0.14) 0 35%, transparent 36%),
-    radial-gradient(ellipse at 55% 140%, hsla(0, 0%, 0%, 0.12) 0 40%, transparent 41%),
-    var(--hero);
+    radial-gradient(ellipse at 15% 120%, hsla(0, 0%, 100%, 0.16) 0 30%, transparent 31%),
+    radial-gradient(ellipse at 85% -30%, hsla(0, 0%, 100%, 0.12) 0 35%, transparent 36%),
+    radial-gradient(ellipse at 55% 140%, hsla(0, 0%, 0%, 0.1) 0 40%, transparent 41%);
+}
+
+/* Blurry light blobs drifting around */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: 0.55;
+  will-change: transform;
+}
+.blob-1 {
+  width: 340px;
+  height: 340px;
+  top: -120px;
+  left: 8%;
+  background: hsl(190, 100%, 70%);
+  animation: float-1 22s ease-in-out infinite;
+}
+.blob-2 {
+  width: 280px;
+  height: 280px;
+  bottom: -140px;
+  right: 12%;
+  background: hsl(310, 90%, 70%);
+  animation: float-2 26s ease-in-out infinite;
+}
+.blob-3 {
+  width: 200px;
+  height: 200px;
+  top: 40px;
+  left: 55%;
+  background: hsl(250, 100%, 80%);
+  opacity: 0.4;
+  animation: float-3 30s ease-in-out infinite;
+}
+[data-theme='dark'] .blob { opacity: 0.35; }
+
+/* Tiny twinkling sparkles */
+.sparkle {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 8px 2px hsla(0, 0%, 100%, 0.7);
+  opacity: 0;
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+@keyframes hero-shift {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 100% 50%; }
+}
+@keyframes float-1 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(260px, 90px) scale(1.15); }
+}
+@keyframes float-2 {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-300px, -70px) scale(0.9); }
+}
+@keyframes float-3 {
+  0%, 100% { transform: translate(0, 0); }
+  33% { transform: translate(-180px, 60px); }
+  66% { transform: translate(140px, -30px); }
+}
+@keyframes twinkle {
+  0%, 100% { opacity: 0; transform: scale(0.5); }
+  50% { opacity: 0.9; transform: scale(1); }
+}
+
+/* Respect users who ask for less motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero, .blob, .sparkle { animation: none; }
+  .sparkle { display: none; }
 }
 
 .container {
