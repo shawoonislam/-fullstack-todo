@@ -59,6 +59,7 @@ button:disabled { cursor: default; }
   inset: 0 0 auto 0;
   height: 300px;
   overflow: hidden;
+  isolation: isolate; /* keep the waves' z-index inside the banner, under the cards */
   background: var(--hero);
   background-size: 300% 300%;
   animation: hero-shift 18s ease-in-out infinite alternate;
@@ -144,9 +145,34 @@ button:disabled { cursor: default; }
   50% { opacity: 0.9; transform: scale(1); }
 }
 
+/* Waves along the bottom edge, filled with the page background so the banner
+   melts into the page. Back layers are see-through, the front one is solid. */
+.waves {
+  position: absolute;
+  left: 0;
+  bottom: -1px; /* hide any sub-pixel gap against the page */
+  z-index: 1;
+  width: 100%;
+  height: 70px;
+}
+.wave-layers use {
+  fill: var(--bg);
+  transition: fill 0.3s;
+  animation: wave-move 25s cubic-bezier(0.55, 0.5, 0.45, 0.5) infinite;
+}
+.wave-layers use:nth-child(1) { opacity: 0.7; animation-delay: -2s; animation-duration: 7s; }
+.wave-layers use:nth-child(2) { opacity: 0.5; animation-delay: -3s; animation-duration: 10s; }
+.wave-layers use:nth-child(3) { opacity: 0.3; animation-delay: -4s; animation-duration: 13s; }
+.wave-layers use:nth-child(4) { opacity: 1; animation-delay: -5s; animation-duration: 20s; }
+
+@keyframes wave-move {
+  0% { transform: translate3d(-90px, 0, 0); }
+  100% { transform: translate3d(85px, 0, 0); }
+}
+
 /* Respect users who ask for less motion */
 @media (prefers-reduced-motion: reduce) {
-  .hero, .blob, .sparkle { animation: none; }
+  .hero, .blob, .sparkle, .wave-layers use { animation: none; }
   .sparkle { display: none; }
 }
 
@@ -434,6 +460,7 @@ button:disabled { cursor: default; }
 @media (max-width: 600px) {
   body { font-size: 15px; }
   .hero { height: 200px; }
+  .waves { height: 40px; }
   .container { padding: 48px 24px 40px; }
   .header { margin-bottom: 32px; }
   .logo { font-size: 26px; letter-spacing: 10px; }
