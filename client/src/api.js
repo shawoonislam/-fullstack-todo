@@ -36,5 +36,6 @@ export const api = {
   update: (id, updates) =>
     request(`${BASE}/${id}`, { method: 'PATCH', body: JSON.stringify(updates) }),
   remove: (id) => request(`${BASE}/${id}`, { method: 'DELETE' }),
+  reorder: (ids) => request(`${BASE}/reorder`, { method: 'PUT', body: JSON.stringify({ ids }) }),
   clearCompleted: () => request(`${BASE}/completed`, { method: 'DELETE' }),
 };

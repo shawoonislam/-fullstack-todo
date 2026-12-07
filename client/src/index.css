@@ -149,3 +149,10 @@ button { cursor: pointer; font: inherit; }
 .badge.low { background: #ddf4ff; color: #0969da; }
 .due.overdue { color: #cf222e; font-weight: 600; }
 .todo-item.done .meta { opacity: 0.6; }
+
+/* Drag and drop */
+.handle { cursor: grab; color: #afb8c1; font-size: 14px; letter-spacing: -3px; user-select: none; }
+.todo-item[draggable='true']:hover .handle { color: #57606a; }
+.todo-item.dragging { opacity: 0.4; }
+.todo-item.over-above { box-shadow: inset 0 2px 0 #2563eb; }
+.todo-item.over-below { box-shadow: inset 0 -2px 0 #2563eb; }

@@ -31,6 +31,10 @@ export const isOverdue = (todo) =>
   !todo.completed && todo.dueDate && toDateInput(todo.dueDate) < todayStr();
 
 export const SORTS = {
+  manual: {
+    label: 'My order',
+    fn: (a, b) => (a.order ?? 0) - (b.order ?? 0) || b.createdAt.localeCompare(a.createdAt),
+  },
   newest: { label: 'Newest', fn: (a, b) => b.createdAt.localeCompare(a.createdAt) },
   due: {
     label: 'Due date',

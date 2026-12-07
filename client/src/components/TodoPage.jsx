@@ -16,7 +16,8 @@ export default function TodoPage() {
   const [todos, setTodos] = useState([]);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
-  const [sort, setSort] = useState('newest');
+  const [sort, setSort] = useState('manual');
+  const [drag, setDrag] = useState({ id: null, over: null });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -68,6 +69,55 @@ export default function TodoPage() {
     .filter(FILTERS[filter])
     .filter((t) => !query || t.title.toLowerCase().includes(query))
     .sort(SORTS[sort].fn);
+  // Drag-and-drop only makes sense when the list shows the manual order
+  const canDrag = sort === 'manual';
+
+  const moveTodo = (fromId, toId) => {
+    if (!fromId || !toId || fromId === toId) return;
+    const ids = visible.map((t) => t._id);
+    ids.splice(ids.indexOf(toId), 0, ids.splice(ids.indexOf(fromId), 1)[0]);
+
+    // Slot the reordered visible todos back into the full list, so hidden
+    // (filtered/searched-out) todos keep their positions
+    const visibleSet = new Set(ids);
+    let k = 0;
+    const fullIds = [...todos]
+      .sort(SORTS.manual.fn)
+      .map((t) => (visibleSet.has(t._id) ? ids[k++] : t._id));
+
+    const previous = todos;
+    setTodos(todos.map((t) => ({ ...t, order: fullIds.indexOf(t._id) })));
+    run(() => api.reorder(fullIds)).then((ok) => !ok && setTodos(previous));
+  };
+
+  const dragHandlers = (id) =>
+    canDrag && {
+      draggable: true,
+      onDragStart: (e) => {
+        e.dataTransfer.effectAllowed = 'move';
+        setDrag({ id, over: null });
+      },
+      onDragOver: (e) => {
+        e.preventDefault();
+        if (drag.over !== id) setDrag((d) => ({ ...d, over: id }));
+      },
+      onDrop: (e) => {
+        e.preventDefault();
+        moveTodo(drag.id, id);
+        setDrag({ id: null, over: null });
+      },
+      onDragEnd: () => setDrag({ id: null, over: null }),
+    };
+
+  // Show the drop line on the side the dragged todo will land
+  const dragState = (id) => {
+    if (!drag.id) return '';
+    if (drag.id === id) return 'dragging';
+    if (drag.over !== id) return '';
+    const ids = visible.map((t) => t._id);
+    return ids.indexOf(drag.id) < ids.indexOf(id) ? 'over-below' : 'over-above';
+  };
+
   const activeCount = todos.filter((t) => !t.completed).length;
   const hasCompleted = todos.some((t) => t.completed);
 
@@ -115,6 +165,8 @@ export default function TodoPage() {
                 todo={todo}
                 onUpdate={updateTodo}
                 onDelete={deleteTodo}
+                dragHandlers={dragHandlers(todo._id)}
+                dragState={dragState(todo._id)}
               />
             ))}
           </ul>

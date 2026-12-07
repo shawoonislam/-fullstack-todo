@@ -22,6 +22,8 @@ const todoSchema = new mongoose.Schema(
     },
     // Stored as a calendar date (UTC midnight); null = no due date
     dueDate: { type: Date, default: null },
+    // Manual (drag-and-drop) position; lower comes first
+    order: { type: Number, default: 0 },
   },
   { timestamps: true }
 );

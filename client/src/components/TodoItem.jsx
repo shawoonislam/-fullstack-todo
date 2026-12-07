@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { PRIORITIES, formatDue, isOverdue, toDateInput } from '../utils';
 
-export default function TodoItem({ todo, onUpdate, onDelete }) {
+export default function TodoItem({ todo, onUpdate, onDelete, dragHandlers, dragState }) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(null);
 
@@ -72,7 +72,15 @@ export default function TodoItem({ todo, onUpdate, onDelete }) {
   const overdue = isOverdue(todo);
 
   return (
-    <li className={`todo-item ${todo.completed ? 'done' : ''}`}>
+    <li
+      className={`todo-item ${todo.completed ? 'done' : ''} ${dragState}`}
+      {...dragHandlers}
+    >
+      {dragHandlers && (
+        <span className="handle" title="Drag to reorder" aria-hidden="true">
+          ⋮⋮
+        </span>
+      )}
       <input
         type="checkbox"
         checked={todo.completed}
