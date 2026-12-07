@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { PRIORITIES, formatDue, isOverdue, toDateInput } from '../utils';
+import { CheckIcon, CrossIcon, EditIcon } from './Icons';
 
 export default function TodoItem({ todo, onUpdate, onDelete, dragHandlers, dragState }) {
   const [editing, setEditing] = useState(false);
@@ -37,20 +38,24 @@ export default function TodoItem({ todo, onUpdate, onDelete, dragHandlers, dragS
   if (editing) {
     return (
       <li className="todo-item editing">
-        <input
-          className="edit"
-          name="title"
-          value={draft.title}
-          onChange={update}
-          onKeyDown={handleKey}
-          maxLength={200}
-          autoFocus
-        />
-        <div className="form-row">
+        <div className="row">
+          <span className="circle" aria-hidden="true" />
+          <input
+            className="edit-input"
+            name="title"
+            value={draft.title}
+            onChange={update}
+            onKeyDown={handleKey}
+            maxLength={200}
+            aria-label="Todo title"
+            autoFocus
+          />
+        </div>
+        <div className="create-options">
           <select name="priority" value={draft.priority} onChange={update} aria-label="Priority">
             {PRIORITIES.map((p) => (
               <option key={p} value={p}>
-                {p[0].toUpperCase() + p.slice(1)}
+                {p[0].toUpperCase() + p.slice(1)} priority
               </option>
             ))}
           </select>
@@ -62,8 +67,8 @@ export default function TodoItem({ todo, onUpdate, onDelete, dragHandlers, dragS
             onKeyDown={handleKey}
             aria-label="Due date"
           />
-          <button className="btn-primary" onClick={save}>Save</button>
           <button className="btn-ghost" onClick={cancel}>Cancel</button>
+          <button className="btn-add" onClick={save}>Save</button>
         </div>
       </li>
     );
@@ -73,20 +78,18 @@ export default function TodoItem({ todo, onUpdate, onDelete, dragHandlers, dragS
 
   return (
     <li
-      className={`todo-item ${todo.completed ? 'done' : ''} ${dragState}`}
+      className={`todo-item ${todo.completed ? 'done' : ''} ${dragState} ${dragHandlers ? 'draggable' : ''}`}
       {...dragHandlers}
     >
-      {dragHandlers && (
-        <span className="handle" title="Drag to reorder" aria-hidden="true">
-          ⋮⋮
-        </span>
-      )}
-      <input
-        type="checkbox"
-        checked={todo.completed}
-        onChange={() => onUpdate(todo._id, { completed: !todo.completed })}
-        aria-label="Toggle complete"
-      />
+      <button
+        className={`check ${todo.completed ? 'checked' : ''}`}
+        role="checkbox"
+        aria-checked={todo.completed}
+        aria-label={todo.completed ? 'Mark as not done' : 'Mark as done'}
+        onClick={() => onUpdate(todo._id, { completed: !todo.completed })}
+      >
+        {todo.completed && <CheckIcon />}
+      </button>
       <div className="body" onDoubleClick={startEdit} title="Double-click to edit">
         <span className="title">{todo.title}</span>
         <div className="meta">
@@ -99,9 +102,11 @@ export default function TodoItem({ todo, onUpdate, onDelete, dragHandlers, dragS
           )}
         </div>
       </div>
-      <button className="icon" onClick={startEdit} aria-label="Edit">✎</button>
-      <button className="icon delete" onClick={() => onDelete(todo._id)} aria-label="Delete">
-        ×
+      <button className="icon" onClick={startEdit} aria-label="Edit">
+        <EditIcon />
+      </button>
+      <button className="icon" onClick={() => onDelete(todo._id)} aria-label="Delete">
+        <CrossIcon size={16} />
       </button>
     </li>
   );

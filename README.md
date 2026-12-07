@@ -7,6 +7,7 @@
 - Priority (low/medium/high) ar due date; date par hoye gele "Overdue" lal rong e
 - Search, filter (All/Active/Completed), sort (My order / Newest / Due date / Priority)
 - "My order" sort e drag-and-drop kore order bodlano jay
+- Dark / light theme (sun/moon button), purple-blue gradient header, mobile responsive
 
 ## Local e chalano
 1. `server/.env` banan (`server/.env.example` copy kore): `MONGO_URI`, `JWT_SECRET`.

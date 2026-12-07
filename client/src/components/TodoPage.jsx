@@ -4,6 +4,7 @@ import { useAuth } from '../AuthContext';
 import TodoForm from './TodoForm';
 import TodoItem from './TodoItem';
 import { SORTS } from '../utils';
+import Header from './Header';
 
 const FILTERS = {
   all: () => true,
@@ -121,26 +122,36 @@ export default function TodoPage() {
   const activeCount = todos.filter((t) => !t.completed).length;
   const hasCompleted = todos.some((t) => t.completed);
 
+  const filters = (className) => (
+    <div className={`filters ${className}`}>
+      {Object.keys(FILTERS).map((f) => (
+        <button
+          key={f}
+          className={filter === f ? 'active' : ''}
+          aria-pressed={filter === f}
+          onClick={() => setFilter(f)}
+        >
+          {f[0].toUpperCase() + f.slice(1)}
+        </button>
+      ))}
+    </div>
+  );
+
   return (
-    <main className="app">
-      <header className="header">
-        <h1>Todo</h1>
-        <div className="user">
-          <span>Hi, {user.name}</span>
-          <button className="link accent" onClick={logout}>Log out</button>
-        </div>
-      </header>
+    <>
+      <Header user={user} onLogout={logout} />
       <TodoForm onAdd={addTodo} />
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="error-banner">{error}</p>}
 
-      <div className="toolbar">
+      <div className="card toolbar">
         <input
           type="search"
           className="search"
           placeholder="Search todos…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
+          aria-label="Search todos"
         />
         <label className="sort">
           Sort
@@ -154,43 +165,44 @@ export default function TodoPage() {
         </label>
       </div>
 
-      {loading ? (
-        <p className="muted">Loading…</p>
-      ) : (
-        <>
-          <ul className="todo-list">
-            {visible.map((todo) => (
-              <TodoItem
-                key={todo._id}
-                todo={todo}
-                onUpdate={updateTodo}
-                onDelete={deleteTodo}
-                dragHandlers={dragHandlers(todo._id)}
-                dragState={dragState(todo._id)}
-              />
-            ))}
-          </ul>
-          {visible.length === 0 && <p className="muted">{query ? 'No todos match your search.' : 'No todos here.'}</p>}
-
-          <footer className="footer">
-            <span>{activeCount} item{activeCount !== 1 && 's'} left</span>
-            <div className="filters">
-              {Object.keys(FILTERS).map((f) => (
-                <button
-                  key={f}
-                  className={filter === f ? 'active' : ''}
-                  onClick={() => setFilter(f)}
-                >
-                  {f[0].toUpperCase() + f.slice(1)}
-                </button>
+      <section className="card list-card">
+        {loading ? (
+          <p className="empty">Loading…</p>
+        ) : (
+          <>
+            <ul className="todo-list">
+              {visible.map((todo) => (
+                <TodoItem
+                  key={todo._id}
+                  todo={todo}
+                  onUpdate={updateTodo}
+                  onDelete={deleteTodo}
+                  dragHandlers={dragHandlers(todo._id)}
+                  dragState={dragState(todo._id)}
+                />
               ))}
-            </div>
-            <button className="link" onClick={clearCompleted} disabled={!hasCompleted}>
-              Clear completed
-            </button>
-          </footer>
-        </>
-      )}
-    </main>
+            </ul>
+            {visible.length === 0 && (
+              <p className="empty">{query ? 'No todos match your search.' : 'No todos here.'}</p>
+            )}
+            <footer className="list-footer">
+              <span>
+                {activeCount} item{activeCount !== 1 && 's'} left
+              </span>
+              {filters('filters-desktop')}
+              <button className="clear" onClick={clearCompleted} disabled={!hasCompleted}>
+                Clear Completed
+              </button>
+            </footer>
+          </>
+        )}
+      </section>
+
+      {!loading && filters('card filters-mobile')}
+
+      <p className="hint">
+        {canDrag ? 'Drag and drop to reorder list' : 'Choose “My order” to drag and drop'}
+      </p>
+    </>
   );
 }

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '../AuthContext';
+import Header from './Header';
 
 export default function AuthForm() {
   const { login, register } = useAuth();
@@ -30,40 +31,43 @@ export default function AuthForm() {
   };
 
   return (
-    <main className="app auth">
-      <h1>{isLogin ? 'Log in' : 'Create account'}</h1>
-      <form className="auth-form" onSubmit={handleSubmit}>
-        {!isLogin && (
-          <input name="name" placeholder="Name" value={form.name} onChange={update} required />
-        )}
-        <input
-          name="email"
-          type="email"
-          placeholder="Email"
-          value={form.email}
-          onChange={update}
-          required
-        />
-        <input
-          name="password"
-          type="password"
-          placeholder="Password (min 6 characters)"
-          value={form.password}
-          onChange={update}
-          minLength={6}
-          required
-        />
-        {error && <p className="error">{error}</p>}
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Please wait…' : isLogin ? 'Log in' : 'Sign up'}
-        </button>
-      </form>
-      <p className="switch">
-        {isLogin ? "Don't have an account? " : 'Already have an account? '}
-        <button className="link accent" onClick={switchMode}>
-          {isLogin ? 'Sign up' : 'Log in'}
-        </button>
-      </p>
-    </main>
+    <>
+      <Header />
+      <section className="card auth-card">
+        <h2>{isLogin ? 'Welcome back' : 'Create your account'}</h2>
+        <form className="auth-form" onSubmit={handleSubmit}>
+          {!isLogin && (
+            <input name="name" placeholder="Name" value={form.name} onChange={update} required />
+          )}
+          <input
+            name="email"
+            type="email"
+            placeholder="Email"
+            value={form.email}
+            onChange={update}
+            required
+          />
+          <input
+            name="password"
+            type="password"
+            placeholder="Password (min 6 characters)"
+            value={form.password}
+            onChange={update}
+            minLength={6}
+            required
+          />
+          {error && <p className="error">{error}</p>}
+          <button type="submit" className="btn-primary" disabled={submitting}>
+            {submitting ? 'Please wait…' : isLogin ? 'Log in' : 'Sign up'}
+          </button>
+        </form>
+        <p className="switch">
+          {isLogin ? "Don't have an account? " : 'Already have an account? '}
+          <button className="link" onClick={switchMode}>
+            {isLogin ? 'Sign up' : 'Log in'}
+          </button>
+        </p>
+      </section>
+    </>
   );
 }
